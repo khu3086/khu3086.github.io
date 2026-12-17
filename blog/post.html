@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing, Khushi Nigam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#article">Skip to article</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-bar">
+  <a class="name" href="../index.html">Khushi Nigam</a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="../index.html#work">Work</a></li>
+      <li><a href="index.html">Writing</a></li>
+      <li><a href="mailto:khushi.nigamwork@gmail.com">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="page" id="article"></main>
+
+<script src="posts.js"></script>
+<script src="covers.js"></script>
+<script src="render.js"></script>
+<script>
+  const { card, cover, meta, esc } = window.Writing;
+  const slug = new URLSearchParams(location.search).get("p");
+  const post = window.POSTS.find(p => p.slug === slug);
+  const main = document.getElementById("article");
+
+  if (!post) {
+    main.innerHTML = `<div class="post-head"><h1>This post doesn't exist</h1>
+      <p class="dek">The link may be old or mistyped. <a href="index.html">See all writing</a>.</p></div>`;
+  } else {
+    document.title = `${post.title}, Khushi Nigam`;
+    const more = window.POSTS.filter(p => p.slug !== post.slug).slice(0, 3);
+    main.innerHTML = `
+      <article>
+        <header class="post-head focus-pull">
+          ${meta(post, true)}
+          <h1>${esc(post.title)}</h1>
+          <p class="dek">${esc(post.excerpt)}</p>
+        </header>
+        <div class="post-cover focus-pull later">${cover(post, "../")}</div>
+        <div class="prose">${post.body}</div>
+        <footer class="post-foot">
+          <span>Khushi Nigam</span>
+          <a href="index.html">All writing</a>
+        </footer>
+      </article>
+      <section class="more" aria-label="Keep reading">
+        <h2>Keep reading</h2>
+        <div class="post-grid">${more.map(p => card(p, "../")).join("")}</div>
+      </section>`;
+  }
+</script>
+</body>
+</html>

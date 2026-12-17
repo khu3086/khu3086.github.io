@@ -1,0 +1,145 @@
+/* Shared tokens for every layout option.
+   Palette: charcoal, muted olive, warm taupe, dusty beige, faded brown, soft cream. */
+:root {
+  --charcoal: #1d1c19;
+  --umber: #26231e;
+  --olive: #4b4a3b;
+  --brown: #5a4737;
+  --taupe: #8c7d6b;
+  --beige: #c9b79c;
+  --cream: #ebe2d2;
+
+  --ink: rgba(235, 226, 210, 0.88);
+  --ink-soft: rgba(235, 226, 210, 0.6);
+  --ink-faint: rgba(235, 226, 210, 0.34);
+  --hair: rgba(201, 183, 156, 0.18);
+
+  /* One family throughout, in the spirit of OpenAI's blog: a clean neo-grotesk,
+     medium weight and tight tracking for headings, regular for reading. */
+  --display: "Geist", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Geist", "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  /* Type scale: 1.333 (perfect fourth) from 17px */
+  --t-xs: 0.8rem;
+  --t-sm: 0.9rem;
+  --t-base: 1.0625rem;
+  --t-md: 1.42rem;
+  --t-lg: 1.89rem;
+  --t-xl: 2.52rem;
+  --t-2xl: clamp(2.6rem, 5vw, 3.36rem);
+  --t-hero: clamp(3.6rem, 11vw, 9.5rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--charcoal);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--t-base);
+  font-weight: 400;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25em; text-decoration-color: var(--ink-faint); }
+a:hover { text-decoration-color: var(--beige); color: var(--cream); }
+:focus-visible { outline: 1px solid var(--beige); outline-offset: 4px; }
+::selection { background: var(--beige); color: var(--charcoal); }
+
+h1 i, h1 span { font-style: normal; }
+
+/* ---- Film texture: grain + vignette over the whole viewport ---- */
+.grain {
+  position: fixed; inset: -50%;
+  pointer-events: none; z-index: 50;
+  opacity: 0.13; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.vignette {
+  position: fixed; inset: 0; pointer-events: none; z-index: 49;
+  background: radial-gradient(ellipse 120% 90% at 55% 45%, transparent 45%, rgba(10, 9, 7, 0.55) 100%);
+}
+
+/* ---- Photographs: muted, warm, a little halation ---- */
+.photo { position: relative; overflow: hidden; background: var(--umber); }
+.photo img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(0.72) contrast(0.94) sepia(0.14) brightness(0.92);
+}
+.photo::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(18, 16, 13, 0.6) 100%),
+    linear-gradient(rgba(201, 183, 156, 0.06), rgba(90, 71, 55, 0.12));
+}
+/* halation: a soft bloom of the highlights, set per image via --src */
+.photo .bloom {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--src) center / cover;
+  filter: blur(18px) brightness(1.3) saturate(0.6);
+  mix-blend-mode: screen; opacity: 0.28;
+}
+
+/* ---- The one orchestrated moment: a focus pull on load ---- */
+@keyframes focus-pull {
+  0%   { opacity: 0; filter: blur(14px); }
+  35%  { opacity: 0.6; }
+  100% { opacity: 1; filter: blur(0); }
+}
+.focus-pull { animation: focus-pull 2.6s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+.focus-pull.later { animation-delay: 0.7s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-pull, .focus-pull.later { animation: none; }
+  html { scroll-behavior: auto !important; }
+}
+
+/* ---- Option switcher (only for comparing layouts; remove once you pick one) ---- */
+.switcher {
+  position: fixed; right: 18px; bottom: 18px; z-index: 60;
+  display: flex; gap: 2px; padding: 4px;
+  background: rgba(29, 28, 25, 0.72); backdrop-filter: blur(8px);
+  border: 1px solid var(--hair); border-radius: 999px;
+  font-size: var(--t-xs);
+}
+.switcher a { padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--ink-soft); }
+.switcher a[aria-current="page"] { background: var(--cream); color: var(--charcoal); }
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 100; background: var(--cream); color: var(--charcoal); padding: 8px 12px; }
+
+/* ---- Writing: post cards and covers (used on the blog and in each layout's Writing section) ---- */
+.post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 28px; }
+.post-card { display: block; text-decoration: none; color: inherit; }
+.post-card .cover { margin-bottom: 1rem; }
+.post-card h3 {
+  font-family: var(--display); font-weight: 500; letter-spacing: -0.015em;
+  font-size: 1.2rem; line-height: 1.3; margin: 0 0 0.5rem; color: var(--cream);
+  max-width: 24em;
+}
+.post-card:hover h3 { color: var(--beige); }
+.post-card:hover .cover > * { transform: scale(1.025); }
+.post-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-sm); color: var(--ink-faint); margin: 0; }
+.post-meta .cat { color: var(--ink-soft); }
+.draft-tag { color: var(--beige); }
+
+.cover {
+  position: relative; overflow: hidden; border-radius: 4px;
+  aspect-ratio: 1 / 1; background: var(--umber); isolation: isolate;
+}
+.cover > * { position: absolute; inset: 0; transition: transform 1.2s cubic-bezier(0.2, 0.6, 0.2, 1); }
+.cover svg { width: 100%; height: 100%; display: block; }
+.cover img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.7) contrast(0.94) sepia(0.14) brightness(0.9); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips button {
+  font: inherit; font-size: var(--t-sm); color: var(--ink-soft); cursor: pointer;
+  background: transparent; border: 1px solid var(--hair); border-radius: 999px; padding: 6px 14px;
+}
+.chips button:hover { color: var(--cream); border-color: var(--ink-faint); }
+.chips button[aria-pressed="true"] { background: var(--cream); color: var(--charcoal); border-color: var(--cream); }
+
+@media (max-width: 900px) { .post-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .post-grid { grid-template-columns: 1fr; } }

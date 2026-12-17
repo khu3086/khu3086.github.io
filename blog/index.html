@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing, Khushi Nigam</title>
+<meta name="description" content="Notes on ML systems, inference, agent governance and building things, by Khushi Nigam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#posts">Skip to posts</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-bar">
+  <a class="name" href="../index.html">Khushi Nigam</a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="../index.html#work">Work</a></li>
+      <li><a href="index.html" aria-current="page">Writing</a></li>
+      <li><a href="mailto:khushi.nigamwork@gmail.com">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="listing-head focus-pull">
+    <h1 id="heading">Writing</h1>
+  </div>
+
+  <div class="listing-tools">
+    <div class="tabs" id="tabs" role="toolbar" aria-label="Filter by topic"></div>
+    <div class="view-toggle" role="group" aria-label="View">
+      <button type="button" data-view="grid" aria-label="Grid view" aria-pressed="true">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      </button>
+      <button type="button" data-view="list" aria-label="List view" aria-pressed="false">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="12" width="14" height="2" rx="1"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="posts" aria-live="polite"></div>
+  <div class="load-more"><button type="button" id="more" hidden>Load more</button></div>
+</main>
+
+
+<script src="posts.js"></script>
+<script src="covers.js"></script>
+<script src="render.js"></script>
+<script>
+  const { cover, meta, esc } = window.Writing;
+  const posts = window.POSTS;
+  const PAGE = 9;
+  const topics = ["All", ...new Set(posts.map(p => p.category))];
+  const params = new URLSearchParams(location.search);
+  const state = {
+    topic: topics.includes(params.get("topic")) ? params.get("topic") : "All",
+    view: params.get("view") === "list" ? "list" : "grid",
+    shown: PAGE
+  };
+  const $ = id => document.getElementById(id);
+
+  $("tabs").innerHTML = topics.map(t => `<button type="button" data-topic="${esc(t)}">${esc(t)}</button>`).join("");
+
+  function item(p) {
+    const href = `post.html?p=${encodeURIComponent(p.slug)}`;
+    return state.view === "grid"
+      ? `<a class="post-card" href="${href}">${cover(p, "../")}<h3>${esc(p.title)}</h3>${meta(p)}</a>`
+      : `<a class="post-row" href="${href}">${cover(p, "../")}<div><h3>${esc(p.title)}</h3><p class="excerpt">${esc(p.excerpt)}</p></div>${meta(p)}</a>`;
+  }
+
+  function render() {
+    $("heading").textContent = state.topic === "All" ? "Writing" : state.topic;
+    $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.topic === state.topic)));
+    document.querySelectorAll(".view-toggle button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+
+    const list = state.topic === "All" ? posts : posts.filter(p => p.category === state.topic);
+    $("posts").className = state.view === "grid" ? "post-grid" : "post-rows";
+    $("posts").innerHTML = list.length
+      ? list.slice(0, state.shown).map(item).join("")
+      : `<p class="empty">Nothing in ${esc(state.topic)} yet.</p>`;
+    $("more").hidden = list.length <= state.shown;
+
+    const q = new URLSearchParams();
+    if (state.topic !== "All") q.set("topic", state.topic);
+    if (state.view !== "grid") q.set("view", state.view);
+    history.replaceState(null, "", q.toString() ? "?" + q : location.pathname);
+  }
+
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.topic = b.dataset.topic; state.shown = PAGE; render(); } });
+  document.querySelector(".view-toggle").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.view = b.dataset.view; render(); } });
+  $("more").addEventListener("click", () => { state.shown += PAGE; render(); });
+  render();
+</script>
+</body>
+</html>

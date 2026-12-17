@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khushi Nigam</title>
+<meta name="description" content="Khushi Nigam, software engineer working on ML systems and agent governance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+  /* Option C: Light across a wall. Scrolling moves you sideways through the rooms,
+     and a patch of morning light drifts with you. Stacks vertically on small screens. */
+  .scroller { position: relative; }
+  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .track { display: flex; height: 100%; will-change: transform; }
+
+  .room { position: relative; flex: 0 0 auto; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(32px, 7vh, 80px) clamp(28px, 4vw, 64px); }
+  .room .photo { position: absolute; inset: 0; z-index: 0; }
+  .room > *:not(.photo) { position: relative; z-index: 3; }
+
+  .r-hero { width: 100vw; }
+  .r-hero .photo img { object-position: 72% 40%; }
+  .r-hero h1 {
+    font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; margin: 0; color: var(--cream);
+    font-size: clamp(4rem, 13vw, 12rem); line-height: 0.86; letter-spacing: -0.04em;
+  }
+  .r-hero h1 i { color: var(--beige); padding-left: 0.18em; }
+  .r-hero p { max-width: 28em; color: var(--ink-soft); margin: 1.6rem 0 0; }
+  .room > .hint { position: absolute; right: clamp(28px, 4vw, 64px); bottom: clamp(32px, 7vh, 80px); z-index: 3; font-size: var(--t-sm); color: var(--ink-faint); display: flex; align-items: center; gap: 12px; }
+  .room > .hint::after { content: ""; width: 56px; height: 1px; background: var(--ink-faint); }
+
+  .r-text { width: min(46rem, 60vw); justify-content: center; }
+  .r-text .lede { font-family: var(--display); font-size: var(--t-lg); line-height: 1.32; color: var(--cream); margin: 0 0 1.8rem; max-width: 22em; }
+  .r-text p { color: var(--ink-soft); max-width: 32em; margin: 0 0 1em; }
+
+  .r-image { width: 38vw; padding: 0; }
+  .r-image.tall .photo { inset: 12vh 0 12vh 0; }
+
+  .r-job { width: min(36rem, 44vw); justify-content: center; border-left: 1px solid var(--hair); }
+  .r-job .fig { font-family: var(--display); font-style: normal; font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 0.98; color: var(--beige); margin: 0; }
+  .r-job .fig-note { font-size: var(--t-sm); color: var(--ink-faint); margin: 0.6rem 0 2.6rem; max-width: 24em; }
+  .r-job h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: var(--t-xl); line-height: 1; margin: 0; color: var(--cream); }
+  .r-job .role { font-size: var(--t-sm); color: var(--ink-soft); margin: 0.6rem 0 1.4rem; }
+  .r-job ul { margin: 0; padding: 0 0 0 1.1em; max-width: 30em; font-size: 0.98rem; }
+  .r-job li { margin-bottom: 0.55em; }
+  .r-job li::marker { color: var(--taupe); }
+
+  .r-nova { width: 78vw; }
+  .r-nova .card { max-width: 30rem; margin-left: auto; }
+  .r-nova h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: var(--t-2xl); line-height: 1; margin: 0 0 1.2rem; color: var(--cream); }
+  .r-nova p { color: var(--ink); margin: 0 0 1em; }
+
+  .r-more { width: min(52rem, 64vw); justify-content: center; }
+  .r-more h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: var(--t-xl); margin: 0 0 2rem; color: var(--cream); }
+  .r-more .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
+  .r-more h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: var(--t-md); margin: 0 0 0.3rem; color: var(--cream); }
+  .r-more p { color: var(--ink-soft); margin: 0; font-size: 0.98rem; }
+
+  .r-writing { width: min(72rem, 86vw); justify-content: center; border-left: 1px solid var(--hair); }
+  .r-writing .writing-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2rem; }
+  .r-writing h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: var(--t-xl); margin: 0; color: var(--cream); }
+  .r-writing .writing-head a { font-size: var(--t-sm); color: var(--ink-soft); }
+  .r-contact { width: 100vw; justify-content: center; }
+  .r-contact .photo img { object-position: 60% 50%; }
+  .r-contact h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: clamp(2.6rem, 6vw, 5.4rem); line-height: 1; margin: 0 0 2rem; color: var(--cream); max-width: 12em; }
+  .r-contact .mail { font-family: var(--display); font-style: normal; font-size: var(--t-lg); color: var(--beige); }
+  .r-contact ul { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; gap: 24px; font-size: var(--t-sm); color: var(--ink-soft); }
+
+  /* The moving patch of light */
+  .sun {
+    position: fixed; inset: 0; z-index: 48; pointer-events: none; mix-blend-mode: soft-light;
+    background: radial-gradient(ellipse 34vw 70vh at var(--sx, 20%) 46%, rgba(232, 200, 150, 0.55), transparent 70%);
+  }
+  .progress { position: fixed; left: 0; bottom: 0; height: 1px; width: 100%; z-index: 55; background: var(--hair); }
+  .progress i { display: block; height: 100%; width: var(--p, 0%); background: var(--beige); box-shadow: 0 0 10px var(--beige); }
+
+  /* Small screens and reduced motion: a plain vertical stack */
+  @media (max-width: 900px), (prefers-reduced-motion: reduce) {
+    .stage { position: relative; height: auto; overflow: visible; }
+    .track { flex-direction: column; transform: none !important; }
+    .room, .r-hero, .r-text, .r-image, .r-job, .r-nova, .r-more, .r-writing, .r-contact { width: 100%; }
+    .room { min-height: 0; padding-top: 72px; padding-bottom: 72px; }
+    .r-hero, .r-contact { min-height: 100svh; }
+    .r-nova { min-height: 80svh; }
+    .r-image { height: 60svh; }
+    .r-image.tall .photo { inset: 0; }
+    .r-job { border-left: 0; border-top: 1px solid var(--hair); }
+    .r-more .cols { grid-template-columns: 1fr; }
+    .room > .hint, .progress { display: none; }
+    .sun { --sx: 70%; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#rooms">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="sun" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<main class="scroller" id="rooms">
+  <div class="stage">
+    <div class="track">
+
+      <header class="room r-hero">
+        <div class="photo focus-pull" aria-hidden="true">
+          <img src="../assets/figure.jpg" alt="">
+          <div class="bloom" style="--src:url(../assets/figure.jpg)"></div>
+        </div>
+        <div class="focus-pull later">
+          <h1>Khushi<br><i>Nigam</i></h1>
+          <p>Software engineer. I build machine learning systems that run fast and behave well.</p>
+        </div>
+        <span class="hint" aria-hidden="true">Scroll</span>
+      </header>
+
+      <section class="room r-text" aria-label="About">
+        <p class="lede">My work happens where a model meets the real world: a camera feed at thirty frames a second, a recruiter waiting on a transcript, an admin who needs proof an agent is following the rules.</p>
+        <p>I care about the parts that decide whether a system is any good: latency budgets, memory per stream, rollbacks that actually roll back, and tests that cover every rule rather than most.</p>
+        <p>Computer science at Manipal Institute of Technology, 2025, CGPA 9.05.</p>
+      </section>
+
+      <div class="room r-image tall" aria-hidden="true">
+        <div class="photo"><img src="../assets/leaves.jpg" alt=""></div>
+      </div>
+
+      <section class="room r-job">
+        <p class="fig">100%</p>
+        <p class="fig-note">of ISO 42001 rules tested through real LangGraph agents</p>
+        <h2>UiPath</h2>
+        <p class="role">Software Engineer, Agentic Governance. April 2026 to now</p>
+        <ul>
+          <li>Compliance pack service that switches on ISO 42001 and 27001 per tenant, with a clean rollback on any failed step.</li>
+          <li>Several standards merged into one agent policy, with admin conflict resolution.</li>
+          <li>Coverage and drift reporting; a 95% code coverage gate across Python 3.11 to 3.14.</li>
+        </ul>
+      </section>
+
+      <section class="room r-job">
+        <p class="fig">190 → 62 ms</p>
+        <p class="fig-note">end-to-end video latency at 1080p, 30 fps</p>
+        <h2>Oracle</h2>
+        <p class="role">Software Engineer, ML Systems. January 2025 to April 2026</p>
+        <ul>
+          <li>YOLO on TensorRT FP16: 28 ms to 11 ms per frame at 0.81 mAP.</li>
+          <li>Triton with batching: 4 to 16 streams per GPU, 2.1 GB to 0.6 GB per stream, utilisation 40% to 85%.</li>
+          <li>Scene-aware inference saving 35% of GPU compute with under 1% accuracy loss.</li>
+          <li>OCASA, a production RAG system for developer questions.</li>
+        </ul>
+      </section>
+
+      <section class="room r-job">
+        <p class="fig">12,000</p>
+        <p class="fig-note">interviews run on the LLM platform I built, cutting screening time by about 60%</p>
+        <h2>Konverz AI</h2>
+        <p class="role">AI Engineer, part-time. April 2023 to December 2024</p>
+        <ul>
+          <li>Whisper fine-tuned with LoRA on about 900 hours: word error rate down 60%.</li>
+          <li>Scoring on 60+ speech, language and visual features across English and Indian languages.</li>
+          <li>400 GB of media a month; turnaround from 14 minutes to under 3.</li>
+        </ul>
+      </section>
+
+      <section class="room r-job">
+        <p class="fig">30,000</p>
+        <p class="fig-note">users migrated from Portfolios to Roadmap</p>
+        <h2>Microsoft</h2>
+        <p class="role">Software Engineer Intern. May to July 2024</p>
+        <ul>
+          <li>C# sync APIs on Azure copying records into the new database with added fields.</li>
+          <li>A React banner telling migrated users about the move.</li>
+        </ul>
+      </section>
+
+      <section class="room r-nova" aria-label="Nova Residency">
+        <div class="photo" aria-hidden="true"><img src="../assets/branches.jpg" alt=""></div>
+        <div class="card">
+          <h2>Nova Residency</h2>
+          <p>Entrepreneur in Residence, one of 8 from 500+. I'm building a dating app that matches people on the way they talk, using neurolinguistic signals from conversation.</p>
+          <p>200+ interviews with women before the first line of code. ₹5 lakh raised so far.</p>
+        </div>
+      </section>
+
+      <section class="room r-more" aria-label="Elsewhere and tools">
+        <h2>Elsewhere</h2>
+        <div class="cols">
+          <div><h3>Indian Academy of Sciences</h3><p>Summer Research Fellow, top 1% nationally. Dimensionality reduction methods that cut compute by 40%.</p></div>
+          <div><h3>MIT Student Council</h3><p>Placement Secretary for 4,000+ students and 250+ companies.</p></div>
+          <div><h3>Indic AI Foundation</h3><p>Taught public speaking to visually impaired students.</p></div>
+          <div><h3>Tools</h3><p>PyTorch, Hugging Face, LangGraph, TensorRT, Triton, Kubernetes, MLflow, Python, C++, Go, TypeScript, PostgreSQL, Azure, OCI.</p></div>
+        </div>
+      </section>
+
+      <section class="room r-writing" aria-label="Writing">
+        <div class="writing-head">
+          <h2>Writing</h2>
+          <a href="../blog/index.html">All writing</a>
+        </div>
+        <div class="post-grid" data-latest-posts="3" data-root="../"></div>
+      </section>
+
+      <section class="room r-contact" aria-label="Contact">
+        <div class="photo" aria-hidden="true"><img src="../assets/window.jpg" alt=""></div>
+        <div>
+          <h2>If you're building something careful, write to me.</h2>
+          <a class="mail" href="mailto:khushi.nigamwork@gmail.com">khushi.nigamwork@gmail.com</a>
+          <ul>
+            <li><a href="https://github.com/khu3086">GitHub</a></li>
+            <li><a href="https://linkedin.com/in/khushi-n-81ba01248">LinkedIn</a></li>
+            <li><a href="../KhushiNigam_MLE.pdf">Résumé</a></li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<nav class="switcher" aria-label="Layout options">
+  <a href="../index.html">A</a>
+  <a href="option-b-margin.html">B</a>
+  <a href="option-c-light.html" aria-current="page">C</a>
+</nav>
+
+<script src="../blog/posts.js"></script>
+<script src="../blog/covers.js"></script>
+<script src="../blog/render.js"></script>
+<script>
+  // Vertical scroll drives the sideways track; the patch of light follows progress.
+  const scroller = document.querySelector('.scroller');
+  const track = document.querySelector('.track');
+  const root = document.documentElement;
+  const horizontal = matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)');
+  let distance = 0, ticking = false;
+
+  function measure() {
+    if (!horizontal.matches) { scroller.style.height = ''; track.style.transform = ''; return; }
+    distance = track.scrollWidth - innerWidth;
+    scroller.style.height = (distance + innerHeight) + 'px';
+    update();
+  }
+  function update() {
+    ticking = false;
+    const y = Math.min(Math.max(-scroller.getBoundingClientRect().top, 0), distance);
+    const p = distance ? y / distance : 0;
+    if (horizontal.matches) track.style.transform = `translate3d(${-y}px,0,0)`;
+    root.style.setProperty('--sx', (15 + p * 70).toFixed(2) + '%');
+    root.style.setProperty('--p', (p * 100).toFixed(2) + '%');
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  horizontal.addEventListener('change', measure);
+  addEventListener('load', measure);
+  measure();
+</script>
+</body>
+</html>

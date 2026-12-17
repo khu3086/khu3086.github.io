@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khushi Nigam</title>
+<meta name="description" content="Khushi Nigam, software engineer working on ML systems and agent governance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+  /* Option B: Margin. A still, lit panel holds the name; the reading column scrolls past it. */
+  .layout { display: grid; grid-template-columns: minmax(340px, 42%) 1fr; min-height: 100vh; }
+
+  .panel {
+    position: sticky; top: 0; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: clamp(28px, 4vw, 56px);
+  }
+  .panel .photo { position: absolute; inset: 0; z-index: 0; }
+  .panel .photo img { object-position: 78% 50%; }
+  .panel > *:not(.photo) { position: relative; z-index: 3; }
+  .panel .photo::after { /* shade the left and lower edge so type sits in shadow, not on the glass */
+    background:
+      linear-gradient(90deg, rgba(22, 20, 17, 0.88) 0%, rgba(22, 20, 17, 0.55) 45%, rgba(22, 20, 17, 0.05) 80%),
+      linear-gradient(0deg, rgba(22, 20, 17, 0.7), transparent 40%);
+  }
+
+  .panel h1 {
+    font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; margin: 0; color: var(--cream);
+    font-size: clamp(3rem, 6.2vw, 6.4rem); line-height: 0.9; letter-spacing: -0.035em;
+  }
+  .panel h1 i { display: block; color: var(--beige); padding-left: 0.5em; }
+  .panel .sub { margin: 1.2rem 0 0; max-width: 20em; color: var(--ink-soft); font-size: var(--t-sm); }
+
+  .panel nav ol { list-style: none; margin: 0; padding: 0; }
+  .panel nav li { margin: 0.25rem 0; }
+  .panel nav a {
+    font-family: var(--display); font-size: var(--t-md); text-decoration: none; color: var(--ink-faint);
+    transition: color 0.4s, padding-left 0.4s;
+  }
+  .panel nav a:hover, .panel nav a.is-active { color: var(--cream); padding-left: 0.4em; }
+
+  .panel .contact-mini { font-size: var(--t-sm); color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 6px 20px; }
+
+  .reading { padding: clamp(56px, 10vh, 120px) clamp(24px, 6vw, 96px) 120px; }
+  .reading section { max-width: 36rem; padding-bottom: clamp(80px, 14vh, 160px); scroll-margin-top: 48px; }
+
+  .reading h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: var(--t-xl); line-height: 1.05; margin: 0 0 2.4rem; color: var(--cream); }
+  .lede { font-family: var(--display); font-size: var(--t-md); line-height: 1.45; color: var(--cream); margin: 0 0 1.6rem; }
+  .reading p { margin: 0 0 1.1em; color: var(--ink-soft); }
+
+  /* Timeline: the work really is a sequence, so a thread of light runs down it */
+  .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+  .timeline::before {
+    content: ""; position: absolute; left: 0; top: 0.6rem; bottom: 0; width: 1px;
+    background: linear-gradient(var(--beige), var(--hair) 30%, transparent);
+  }
+  .timeline > li { position: relative; padding: 0 0 3.6rem 2rem; }
+  .timeline > li::before {
+    content: ""; position: absolute; left: -3px; top: 0.55rem; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--charcoal); border: 1px solid var(--beige);
+  }
+  .timeline > li:first-child::before { background: var(--beige); box-shadow: 0 0 14px 2px rgba(201, 183, 156, 0.45); }
+  .when { font-size: var(--t-sm); color: var(--ink-faint); margin: 0; }
+  .timeline h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: var(--t-lg); margin: 0.2rem 0 0; color: var(--cream); line-height: 1.1; }
+  .role { color: var(--ink-soft); font-size: var(--t-sm); margin: 0.3rem 0 1rem; }
+  .timeline ul { margin: 0; padding: 0 0 0 1.1em; color: var(--ink); }
+  .timeline ul li { margin-bottom: 0.55em; }
+  .timeline ul li::marker { color: var(--taupe); }
+  .num { font-family: var(--display); font-style: normal; color: var(--beige); font-size: 1.08em; }
+
+  .strip { margin: 0 0 clamp(80px, 14vh, 160px); display: grid; grid-template-columns: 2fr 1fr; gap: 14px; max-width: 46rem; }
+  .strip .photo { aspect-ratio: 4 / 3; }
+  .strip .photo:last-child { aspect-ratio: auto; }
+  .strip figcaption { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--ink-faint); }
+
+  .pairs { display: grid; grid-template-columns: 9rem 1fr; gap: 0.6rem 1.6rem; margin: 0; }
+  .pairs dt { font-family: var(--display); color: var(--cream); }
+  .pairs dd { margin: 0 0 0.8rem; color: var(--ink-soft); }
+
+  /* Writing as a list: small cover beside each title */
+  .post-list .post-card { display: grid; grid-template-columns: 9rem 1fr; gap: 0 1.2rem; align-items: start; padding: 1.2rem 0; border-top: 1px solid var(--hair); }
+  .post-list .post-card .cover { grid-row: span 2; margin: 0; aspect-ratio: 4 / 3; }
+  .post-list .post-card h3 { font-size: 1.05rem; margin: 0 0 0.4rem; }
+  .all-writing { margin-top: 1.4rem; font-size: var(--t-sm); }
+  .big-mail { font-family: var(--display); font-style: normal; font-size: var(--t-lg); color: var(--beige); word-break: break-word; }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel { position: relative; height: 92svh; }
+    .panel nav { display: none; }
+    .pairs { grid-template-columns: 1fr; }
+    .pairs dd { margin-bottom: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#reading">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="layout">
+  <aside class="panel">
+    <div class="photo focus-pull" aria-hidden="true">
+      <img src="../assets/window.jpg" alt="">
+      <div class="bloom" style="--src:url(../assets/window.jpg)"></div>
+    </div>
+    <div class="focus-pull later">
+      <h1>Khushi <i>Nigam</i></h1>
+      <p class="sub">Software engineer building machine learning systems that run fast and behave well.</p>
+    </div>
+    <nav aria-label="Sections">
+      <ol>
+        <li><a href="#about">About</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#elsewhere">Elsewhere</a></li>
+        <li><a href="#writing">Writing</a></li>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ol>
+    </nav>
+    <div class="contact-mini">
+      <a href="mailto:khushi.nigamwork@gmail.com">Email</a>
+      <a href="https://github.com/khu3086">GitHub</a>
+      <a href="https://linkedin.com/in/khushi-n-81ba01248">LinkedIn</a>
+      <a href="../KhushiNigam_MLE.pdf">Résumé</a>
+    </div>
+  </aside>
+
+  <main class="reading" id="reading">
+    <section id="about">
+      <h2>About</h2>
+      <p class="lede">I work where a model meets the real world: a camera feed at thirty frames a second, a recruiter waiting on a transcript, an admin who needs proof an agent is following the rules.</p>
+      <p>I care about the parts that decide whether a system is any good: latency budgets, memory per stream, rollbacks that actually roll back, and tests that cover every rule rather than most of them.</p>
+      <p>I studied computer science at Manipal Institute of Technology (2025, CGPA 9.05, University Academic Scholarship). Now I work on agentic governance at UiPath and build a company through Nova Residency.</p>
+    </section>
+
+    <section id="work">
+      <h2>Work</h2>
+      <ol class="timeline">
+        <li>
+          <p class="when">April 2026 to now</p>
+          <h3>UiPath</h3>
+          <p class="role">Software Engineer, Agentic Governance</p>
+          <ul>
+            <li>Built the compliance pack service that switches on ISO 42001 and ISO 27001 per tenant, with a clean rollback if any step fails.</li>
+            <li>Merged several standards into one agent policy, with admin conflict resolution.</li>
+            <li>Coverage and drift reporting for missing controls, manual settings and post-deployment drift.</li>
+            <li>A CI suite running every ISO 42001 rule through real LangGraph agents: <span class="num">100%</span> rule coverage, 95% code coverage gate.</li>
+          </ul>
+        </li>
+        <li>
+          <p class="when">January 2025 to April 2026</p>
+          <h3>Oracle</h3>
+          <p class="role">Software Engineer, ML Systems</p>
+          <ul>
+            <li>YOLO on TensorRT FP16 and GPU rendering: end-to-end latency from 190 ms to <span class="num">62 ms</span> at 1080p, 30 fps.</li>
+            <li>Multi-stream inference on Triton with batching: <span class="num">4 to 16</span> streams per GPU, 2.1 GB to 0.6 GB per stream, utilisation from 40% to 85%.</li>
+            <li>Scene-aware inference that skips quiet frames: 35% less GPU compute, under 1% accuracy loss.</li>
+            <li>OCASA, a production RAG system answering developer questions.</li>
+          </ul>
+        </li>
+        <li>
+          <p class="when">May to July 2024</p>
+          <h3>Microsoft</h3>
+          <p class="role">Software Engineer Intern</p>
+          <ul>
+            <li>C# sync APIs on Azure for migrating <span class="num">30,000+</span> users from Portfolios to Roadmap, plus the React banner announcing the move.</li>
+          </ul>
+        </li>
+        <li>
+          <p class="when">April 2023 to December 2024</p>
+          <h3>Konverz AI</h3>
+          <p class="role">AI Engineer, part-time</p>
+          <ul>
+            <li>An LLM interviewing platform used for <span class="num">12,000+</span> interviews, cutting screening time by about 60%.</li>
+            <li>Whisper fine-tuned with LoRA on about 900 hours of interviews: word error rate down 60%.</li>
+            <li>Scoring on 60+ speech, language and visual features across English and Indian languages; ingestion of 400 GB of media a month, turnaround from 14 minutes to under 3.</li>
+          </ul>
+        </li>
+        <li>
+          <p class="when">May to July 2023</p>
+          <h3>Indian Academy of Sciences</h3>
+          <p class="role">Summer Research Fellow, top 1% of national applicants</p>
+          <ul>
+            <li>Benchmarked dimensionality reduction methods on vision datasets, finding ones that cut computational cost by 40%.</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <figure class="strip" aria-hidden="true">
+      <div class="photo"><img src="../assets/branches.jpg" alt=""></div>
+      <div class="photo"><img src="../assets/leaves.jpg" alt=""></div>
+    </figure>
+
+    <section id="elsewhere">
+      <h2>Elsewhere</h2>
+      <p class="lede">At Nova Residency, one of 8 chosen from 500+, I'm building a dating app that matches people on the way they talk.</p>
+      <p>It reads neurolinguistic signals in conversation and uses them as matching features. Before building it I interviewed 200+ women using the Mom Test; it has raised ₹5 lakh so far.</p>
+      <p>Before that I ran placements for 4,000+ students across 250+ companies as Placement Secretary of the MIT Student Council, and taught public speaking to visually impaired students with the Indic AI Foundation.</p>
+    </section>
+
+    <section id="writing">
+      <h2>Writing</h2>
+      <div class="post-list" data-latest-posts="3" data-root="../"></div>
+      <p class="all-writing"><a href="../blog/index.html">All writing</a></p>
+    </section>
+
+    <section id="tools">
+      <h2>Tools</h2>
+      <dl class="pairs">
+        <dt>ML and LLMs</dt><dd>PyTorch, scikit-learn, Hugging Face, LoRA and PEFT, Whisper, RAG, LangChain, LangGraph, YOLO, evals</dd>
+        <dt>Serving</dt><dd>TensorRT, Triton, Docker, Kubernetes, GitHub Actions, MLflow, W&amp;B, Airflow, Prometheus, Grafana</dd>
+        <dt>Languages</dt><dd>Python, C and C++, Go, SQL, TypeScript, Java, C#, Bash</dd>
+        <dt>Data and cloud</dt><dd>PostgreSQL, Redis, vector databases, FastAPI, gRPC, Azure, OCI</dd>
+      </dl>
+    </section>
+
+    <section id="contact">
+      <h2>Say hello</h2>
+      <p>If you're building something careful, I'd like to hear about it.</p>
+      <a class="big-mail" href="mailto:khushi.nigamwork@gmail.com">khushi.nigamwork@gmail.com</a>
+    </section>
+  </main>
+</div>
+
+<nav class="switcher" aria-label="Layout options">
+  <a href="../index.html">A</a>
+  <a href="option-b-margin.html" aria-current="page">B</a>
+  <a href="option-c-light.html">C</a>
+</nav>
+
+<script src="../blog/posts.js"></script>
+<script src="../blog/covers.js"></script>
+<script src="../blog/render.js"></script>
+<script>
+  // Light up the section you're reading in the side panel.
+  const links = [...document.querySelectorAll('.panel nav a')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.toggle('is-active', a.hash === '#' + e.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('.reading section').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
